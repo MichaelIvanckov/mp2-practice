@@ -336,15 +336,14 @@ const T& TDynamicMatrix<T>::at(size_t i, size_t j) const
 template<typename T>
 TDynamicMatrix<T> TDynamicMatrix<T>::operator+(const TDynamicMatrix<T>& m) const
 {
-    const std::size_t n = this->size();
-    if (n != m.size()) {
+    if (sz != m.sz) {
         throw std::invalid_argument(
             "TDynamicMatrix::operator+: matrix sizes must be equal");
     }
 
-    TDynamicMatrix<T> res(n);
+    TDynamicMatrix<T> res(sz);
 
-    for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t i = 0; i < sz; ++i) {
         const TDynamicVector<T>& a = (*this)[i];
         const TDynamicVector<T>& b = m[i];
 
@@ -358,15 +357,14 @@ TDynamicMatrix<T> TDynamicMatrix<T>::operator+(const TDynamicMatrix<T>& m) const
 template<typename T>
 TDynamicMatrix<T> TDynamicMatrix<T>::operator-(const TDynamicMatrix<T>& m) const
 {
-    const std::size_t n = this->size();
-    if (n != m.size()) {
+    if (sz != m.sz) {
         throw std::invalid_argument(
             "TDynamicMatrix::operator-: matrix sizes must be equal");
     }
 
-    TDynamicMatrix<T> res(n);
+    TDynamicMatrix<T> res(sz);
 
-    for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t i = 0; i < sz; ++i) {
         const TDynamicVector<T>& a = (*this)[i];
         const TDynamicVector<T>& b = m[i];
 
@@ -391,10 +389,9 @@ inline bool TDynamicMatrix<T>::operator==(const TDynamicMatrix<T>& m) const noex
 template<typename T>
 TDynamicMatrix<T> TDynamicMatrix<T>::operator*(const T& val) const
 {
-    const std::size_t n = this->size();
-    TDynamicMatrix<T> res(n);
+    TDynamicMatrix<T> res(sz);
 
-    for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t i = 0; i < sz; ++i) {
         const TDynamicVector<T>& a = (*this)[i];
 
         res[i] = (*this)[i] * val;
@@ -406,30 +403,29 @@ TDynamicMatrix<T> TDynamicMatrix<T>::operator*(const T& val) const
 template<typename T>
 TDynamicMatrix<T> TDynamicMatrix<T>::operator*(const TDynamicMatrix<T>& rhs) const
 {
-    const std::size_t n = this->size();
-    if (rhs.size() == n) throw std::invalid_argument(
+    if (rhs.sz != sz) throw std::invalid_argument(
         "TDynamicMatrix::operator*: matrix sizes must be equal");
 
     // 
-    TDynamicMatrix<T> res(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        res[i] = TDynamicVector<T>(n - i);
-        for (std::size_t j = 0; j < n - i; ++j) {
+    TDynamicMatrix<T> res(sz);
+    for (std::size_t i = 0; i < sz; ++i) {
+        res[i] = TDynamicVector<T>(sz - i);
+        for (std::size_t j = 0; j < sz - i; ++j) {
             res[i][j] = T{};
         }
     }
 
     // 
-    for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t i = 0; i < sz; ++i) {
         TDynamicVector<T>& crow = res[i];
         const TDynamicVector<T>& arow = (*this)[i];
 
-        for (std::size_t p = i; p < n; ++p) {
+        for (std::size_t p = i; p < sz; ++p) {
             const T a = arow[p - i];
             const TDynamicVector<T>& brow = rhs[p];
 
             const std::size_t base = p - i;
-            const std::size_t len = n - p;
+            const std::size_t len = sz - p;
 
             for (std::size_t q = 0; q < len; ++q) {
                 // 
@@ -444,14 +440,13 @@ TDynamicMatrix<T> TDynamicMatrix<T>::operator*(const TDynamicMatrix<T>& rhs) con
 template<typename T>
 TDynamicVector<T> TDynamicMatrix<T>::operator*(const TDynamicVector<T>& v) const
 {
-    const std::size_t n = this->size();
-    if (v.size() == n) throw std::invalid_argument(
-        "TDynamicMatrix::operator*: matrix sizes must be equal");
+    if (v.size() != sz) throw std::invalid_argument(
+        "TDynamicMatrix::operator*: matrix and vector sizes must be equal");
 
-    TDynamicVector<T> res(n);
+    TDynamicVector<T> res(sz);
 
     // 
-    for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t i = 0; i < sz; ++i) {
         const TDynamicVector<T>& row = (*this)[i];
         T sum = T{};
 
