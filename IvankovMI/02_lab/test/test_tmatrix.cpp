@@ -128,7 +128,6 @@ TEST(TDynamicMatrix, can_assign_matrices_of_different_size)
 
 	ASSERT_NO_THROW(m1 = m2);
 
-	// EXPECT_EQ(size_t(4), m1.size()); //todo          // ?
 	EXPECT_TRUE(m1 == m2);
 }
 
