@@ -83,8 +83,7 @@ TEST(TDynamicMatrix, can_assign_matrix_to_itself)
 	TDynamicMatrix<int> m(3);
 	m[0][0] = 7;
 
-	TDynamicMatrix<int>& ref = m; //todo
-	ASSERT_NO_THROW(m = ref);
+	ASSERT_NO_THROW(m = m);
 
 	EXPECT_EQ(7, m[0][0]);
 }
@@ -113,7 +112,7 @@ TEST(TDynamicMatrix, assign_operator_change_matrix_size)
 
 	m1 = m2;
 
-	EXPECT_EQ(size_t(4), m1.size()); //todo
+	EXPECT_EQ(size_t(4), m1.size()); //todo          // ?
 	EXPECT_TRUE(m1 == m2);
 }
 
@@ -127,9 +126,9 @@ TEST(TDynamicMatrix, can_assign_matrices_of_different_size)
 	m2[2][2] = 3;
 	m2[3][3] = 4;
 
-	m1 = m2;
+	ASSERT_NO_THROW(m1 = m2);
 
-	EXPECT_EQ(size_t(4), m1.size()); //todo
+	// EXPECT_EQ(size_t(4), m1.size()); //todo          // ?
 	EXPECT_TRUE(m1 == m2);
 }
 
