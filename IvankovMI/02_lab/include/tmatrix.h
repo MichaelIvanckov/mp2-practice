@@ -183,7 +183,8 @@ TDynamicVector<T>& TDynamicVector<T>::operator=(const TDynamicVector<T>& v)
     if (this != &v)
     {
         TDynamicVector tmp(v);
-        swap(*this, tmp);
+        std::swap(sz, tmp.sz);
+        std::swap(pMem, tmp.pMem);
     }
     return *this;
 }
@@ -193,11 +194,9 @@ TDynamicVector<T>& TDynamicVector<T>::operator=(TDynamicVector<T>&& v) noexcept
 {
     if (this != &v)
     {
-        delete[] pMem;
-        sz = v.sz;
-        pMem = v.pMem;
-        v.sz = 0;
-        v.pMem = nullptr;
+        TDynamicVector tmp(std::move(v));
+        std::swap(sz, tmp.sz);
+        std::swap(pMem, tmp.pMem);
     }
     return *this;
 }
