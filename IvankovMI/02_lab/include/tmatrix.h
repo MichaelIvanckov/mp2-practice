@@ -139,13 +139,20 @@ public:
     
 
     // ввод/вывод
-    friend istream& operator>>(istream& istr, TDynamicMatrix<T>& v)         // !! отсутствовал "<T>" после типа аргумента
+    friend istream& operator>>(istream& istr, TDynamicMatrix<T>& m)         // !! отсутствовал "<T>" после типа аргумента
     {
-        throw "Method is not implemented";
+        for (size_t i = 0; i < m.sz; i++)
+            istr >> m[i]; // требуется оператор>> для типа T
+        return istr;
     }
-    friend ostream& operator<<(ostream& ostr, const TDynamicMatrix<T>& v)   // !! отсутствовал "<T>" после типа аргумента
+    friend ostream& operator<<(ostream& ostr, const TDynamicMatrix<T>& m)   // !! отсутствовал "<T>" после типа аргумента
     {
-        throw "Method is not implemented";
+        for (size_t i = 0; i < m.sz; i++) {
+            for (size_t j = 0; j < i; j++)
+                ostr << T() << ' ';
+            ostr << m[i] << '\n'; // требуется оператор<< для типа T
+        }
+        return ostr;
     }
 };
 
