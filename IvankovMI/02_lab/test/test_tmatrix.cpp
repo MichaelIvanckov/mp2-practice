@@ -322,3 +322,34 @@ TEST(TDynamicMatrix, cant_multyply_matrixes_with_not_equal_size)
 
 	ASSERT_ANY_THROW(m1 * m2);
 }
+
+TEST(TDynamicMatrix, can_multyply_matrix_and_vector_with_equal_size)
+{
+	TDynamicMatrix<int> m1(3);
+	TDynamicVector<int> v(3);
+
+	m1[0][0] = 1;
+	m1[0][1] = 1;
+	m1[1][0] = 2;
+	m1[1][1] = 2;
+	m1[2][0] = 3;
+
+	v[0] = 1;
+	v[1] = 2;
+	v[2] = 3;
+
+	TDynamicVector<int> expected(3);
+	expected[0] = 3;
+	expected[1] = 10;
+	expected[2] = 9;
+
+	EXPECT_TRUE(m1 * v == expected);
+}
+
+TEST(TDynamicMatrix, cant_multyply_matrix_and_vector_with_not_equal_size)
+{
+	TDynamicMatrix<int> m1(2);
+	TDynamicVector<int> v(3);
+
+	ASSERT_ANY_THROW(m1 * v);
+}
