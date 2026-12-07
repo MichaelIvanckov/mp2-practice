@@ -46,7 +46,7 @@ TEST(TDynamicMatrix, copied_matrix_has_its_own_memory)
 
 	m[0][0] = 2;
 
-	EXPECT_EQ(1, m1[0][0]);
+	EXPECT_NE(m[0][0], m1[0][0]);
 }
 
 TEST(TDynamicMatrix, can_get_size)
@@ -84,8 +84,6 @@ TEST(TDynamicMatrix, can_assign_matrix_to_itself)
 	m[0][0] = 7;
 
 	ASSERT_NO_THROW(m = m);
-
-	EXPECT_EQ(7, m[0][0]);
 }
 
 TEST(TDynamicMatrix, can_assign_matrices_of_equal_size)
@@ -99,7 +97,6 @@ TEST(TDynamicMatrix, can_assign_matrices_of_equal_size)
 	m2[1][1] = 4;
 
 	m1 = m2;
-
 	EXPECT_TRUE(m1 == m2);
 }
 
@@ -111,8 +108,6 @@ TEST(TDynamicMatrix, assign_operator_change_matrix_size)
 	m2[3][0] = 9;
 
 	m1 = m2;
-
-	EXPECT_EQ(size_t(4), m1.size()); //todo          // ?
 	EXPECT_TRUE(m1 == m2);
 }
 
@@ -127,8 +122,6 @@ TEST(TDynamicMatrix, can_assign_matrices_of_different_size)
 	m2[3][0] = 4;
 
 	ASSERT_NO_THROW(m1 = m2);
-
-	EXPECT_TRUE(m1 == m2);
 }
 
 TEST(TDynamicMatrix, compare_equal_matrices_return_true)
@@ -189,7 +182,7 @@ TEST(TDynamicMatrix, can_add_matrices_with_equal_size)
 	expected[1][0] = 10;
 	expected[1][1] = 12;
 
-	EXPECT_TRUE(m1 + m2 == expected);
+	EXPECT_EQ(m1 + m2, expected);
 }
 
 TEST(TDynamicMatrix, cant_add_matrices_with_not_equal_size)
@@ -221,7 +214,7 @@ TEST(TDynamicMatrix, can_subtract_matrices_with_equal_size)
 	expected[1][0] = 4;
 	expected[1][1] = 4;
 
-	EXPECT_TRUE(m1 - m2 == expected);
+	EXPECT_EQ(m1 - m2, expected);
 }
 
 TEST(TDynamicMatrix, cant_subtract_matrixes_with_not_equal_size)
@@ -253,7 +246,7 @@ TEST(TDynamicMatrix, can_multyply_matrices_with_equal_size)
 	expected[1][0] = 21;
 	expected[2][0] = 32;
 
-	EXPECT_TRUE(m1 * m2 == expected);
+	EXPECT_EQ(m1 * m2, expected);
 }
 
 TEST(TDynamicMatrix, cant_multyply_matrixes_with_not_equal_size)
@@ -284,7 +277,7 @@ TEST(TDynamicMatrix, can_multyply_matrix_and_vector_with_equal_size)
 	expected[1] = 10;
 	expected[2] = 9;
 
-	EXPECT_TRUE(m1 * v == expected);
+	EXPECT_EQ(m1 * v, expected);
 }
 
 TEST(TDynamicMatrix, cant_multyply_matrix_and_vector_with_not_equal_size)

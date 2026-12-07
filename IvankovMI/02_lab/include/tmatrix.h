@@ -350,11 +350,7 @@ TDynamicMatrix<T> TDynamicMatrix<T>::operator+(const TDynamicMatrix<T>& m) const
     TDynamicMatrix<T> res(sz);
 
     for (std::size_t i = 0; i < sz; ++i) {
-        const TDynamicVector<T>& a = (*this)[i];
-        const TDynamicVector<T>& b = m[i];
-
-        // 
-        res[i] = (*this)[i] + m[i];
+         res.pMem[i] = pMem[i] + m.pMem[i];
     }
 
     return res;
@@ -370,12 +366,8 @@ TDynamicMatrix<T> TDynamicMatrix<T>::operator-(const TDynamicMatrix<T>& m) const
 
     TDynamicMatrix<T> res(sz);
 
-    for (std::size_t i = 0; i < sz; ++i) {
-        const TDynamicVector<T>& a = (*this)[i];
-        const TDynamicVector<T>& b = m[i];
-
-        // 
-        res[i] = (*this)[i] - m[i];
+    for (std::size_t i = 0; i < sz; ++i) { 
+        res.pMem[i] = pMem[i] - m.pMem[i];
     }
 
     return res;
@@ -398,9 +390,7 @@ TDynamicMatrix<T> TDynamicMatrix<T>::operator*(const T& val) const
     TDynamicMatrix<T> res(sz);
 
     for (std::size_t i = 0; i < sz; ++i) {
-        const TDynamicVector<T>& a = (*this)[i];
-
-        res[i] = (*this)[i] * val;
+        res.pMem[i] = pMem[i] * val;
     }
 
     return res;
@@ -414,28 +404,17 @@ TDynamicMatrix<T> TDynamicMatrix<T>::operator*(const TDynamicMatrix<T>& rhs) con
 
     // 
     TDynamicMatrix<T> res(sz);
-    for (std::size_t i = 0; i < sz; ++i) {
-        res[i] = TDynamicVector<T>(sz - i);
-        for (std::size_t j = 0; j < sz - i; ++j) {
-            res[i][j] = T{};
-        }
-    }
-
-    // 
-    for (std::size_t i = 0; i < sz; ++i) {
-        TDynamicVector<T>& crow = res[i];
-        const TDynamicVector<T>& arow = (*this)[i];
+    for (std::size_t i = 0; i < sz; ++i) { // todo pMem
 
         for (std::size_t p = i; p < sz; ++p) {
-            const T a = arow[p - i];
-            const TDynamicVector<T>& brow = rhs[p];
+            const T a = pMem[i][p - i];
 
             const std::size_t base = p - i;
             const std::size_t len = sz - p;
 
             for (std::size_t q = 0; q < len; ++q) {
                 // 
-                crow[base + q] += a * brow[q];
+                res.pMem[i][base + q] += a * rhs.pMem[p][q];
             }
         }
     }
@@ -452,12 +431,11 @@ TDynamicVector<T> TDynamicMatrix<T>::operator*(const TDynamicVector<T>& v) const
     TDynamicVector<T> res(sz);
 
     // 
-    for (std::size_t i = 0; i < sz; ++i) {
-        const TDynamicVector<T>& row = (*this)[i];
+    for (std::size_t i = 0; i < sz; ++i) { // todo pMem
         T sum = T{};
 
-        for (std::size_t k = 0; k < row.size(); ++k) {
-            sum += row[k] * v[i + k];
+        for (std::size_t k = 0; k < pMem[i].size(); ++k) {
+            sum += pMem[i][k] * v[i + k];
         }
 
         res[i] = sum;
