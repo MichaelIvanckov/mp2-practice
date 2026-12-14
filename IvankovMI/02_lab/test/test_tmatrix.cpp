@@ -230,21 +230,27 @@ TEST(TDynamicMatrix, can_multyply_matrices_with_equal_size)
 	TDynamicMatrix<int> m1(3);
 	TDynamicMatrix<int> m2(3);
 
-	m1[0][0] = 5;
-	m1[0][1] = 6;
-	m1[1][0] = 7;
-	m1[2][0] = 8;
+	m1[0][0] = 1;
+	m1[0][1] = 2;
+	m1[0][2] = 3;
+	m1[1][0] = 10;
+	m1[1][1] = 20;
+	m1[2][0] = 30;
 
-	m2[0][0] = 1;
-	m2[0][1] = 2;
-	m2[1][0] = 3;
-	m2[2][0] = 4;
+	m2[0][0] = 5;
+	m2[0][1] = 6;
+	m2[0][2] = 7;
+	m2[1][0] = 50;
+	m2[1][1] = 60;
+	m2[2][0] = 70;
 
 	TDynamicMatrix<int> expected(3);
 	expected[0][0] = 5;
-	expected[0][1] = 28;
-	expected[1][0] = 21;
-	expected[2][0] = 32;
+	expected[0][1] = 106;
+	expected[0][2] = 337;
+	expected[1][0] = 500;
+	expected[1][1] = 2000;
+	expected[2][0] = 2100;
 
 	EXPECT_EQ(m1 * m2, expected);
 }
@@ -263,19 +269,20 @@ TEST(TDynamicMatrix, can_multyply_matrix_and_vector_with_equal_size)
 	TDynamicVector<int> v(3);
 
 	m1[0][0] = 1;
-	m1[0][1] = 1;
-	m1[1][0] = 2;
-	m1[1][1] = 2;
-	m1[2][0] = 3;
+	m1[0][1] = 2;
+	m1[0][2] = 3;
+	m1[1][0] = 10;
+	m1[1][1] = 20;
+	m1[2][0] = 30;
 
 	v[0] = 1;
 	v[1] = 2;
 	v[2] = 3;
 
 	TDynamicVector<int> expected(3);
-	expected[0] = 3;
-	expected[1] = 10;
-	expected[2] = 9;
+	expected[0] = 14;
+	expected[1] = 80;
+	expected[2] = 90;
 
 	EXPECT_EQ(m1 * v, expected);
 }
