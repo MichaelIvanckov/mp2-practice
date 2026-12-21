@@ -47,3 +47,15 @@ bool Stack<T>::is_empty() const
 {
 	return false;
 }
+
+template<typename T>
+const Stack<T>& Stack<T>::operator=(const Stack<T>&)
+{
+	return *this;
+}
+
+template<typename T>
+const Stack<T>& Stack<T>::operator=(Stack<T>&&)
+{
+	return *this;
+}
