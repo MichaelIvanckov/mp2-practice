@@ -16,9 +16,6 @@ private:
     std::string expression;
 
     // --- Вспомогательные проверки символов -------------------------
-    static bool isLetter(char c) {
-        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
-    }
     static bool isOperator(char c) {
         return c == '+' || c == '-' || c == '*' || c == '/';
     }
@@ -77,6 +74,11 @@ private:
     }
 
 public:
+    // --- Вспомогательные проверки символов -------------------------
+    static bool isLetter(char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+    }
+
     // --- Конструктор ---------------------------------------------
     explicit ArithmeticExpression(const std::string& src) {
         if (!isValid(src))
