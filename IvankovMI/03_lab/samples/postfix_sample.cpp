@@ -41,7 +41,7 @@ int main() {
         // ---------- Шаг 3: ввод переменных ------------------
         std::set<char> needed;
         for (char c : expr) {
-            if (isLetter(c)) needed.insert(c);
+            if (ArithmeticExpression::isLetter(c)) needed.insert(c);
         }
 
         std::cout << "Variables in expression:";
@@ -63,7 +63,7 @@ int main() {
                 std::cerr << ")\n";
                 return 1;
             }
-            if (!isLetter(var)) {
+            if (!ArithmeticExpression::isLetter(var)) {
                 std::cerr << "Error: expected a letter, got '" << var << "'\n";
                 return 1;
             }
