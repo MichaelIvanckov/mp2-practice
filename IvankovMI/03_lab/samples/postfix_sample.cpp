@@ -24,28 +24,6 @@
 #include "postfix_form.h"
 
 // ------------------------------------------------------------
-// Проверка, что строка — корректное имя переменной:
-// первая буква — латинская, далее буквы / цифры / подчёркивания.
-// (Тот же критерий, что и в Tokenizer.)
-// ------------------------------------------------------------
-static bool isValidVariableName(const std::string& s) {
-    if (s.empty()) return false;
-    auto isLetter = [](char c) {
-        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
-        };
-    auto isDigit = [](char c) {
-        return c >= '0' && c <= '9';
-        };
-    if (!isLetter(s[0])) return false;
-    for (std::size_t i = 1; i < s.size(); ++i) {
-        char c = s[i];
-        if (!isLetter(c) && !isDigit(c) && c != '_')
-            return false;
-    }
-    return true;
-}
-
-// ------------------------------------------------------------
 // Строгий разбор вещественного числа: токен должен целиком
 // быть записью одного double (иначе — исключение).
 // ------------------------------------------------------------
@@ -87,7 +65,7 @@ int main() {
         // Идём по токенам постфикса — берём только имена переменных.
         // Числовые литералы не запрашиваем: они уже в выражении.
         std::set<std::string> needed;
-        const std::vector<Token> postfixTokens = ae.GetPostfixTokens();
+        const std::vector<Token>& postfixTokens = ae.GetPostfixTokens();
         for (const Token& t : postfixTokens) {
             if (t.isVariable()) needed.insert(t.asVariable());
         }
@@ -115,11 +93,6 @@ int main() {
                     for (const auto& name : needed)
                         if (!assigned.count(name)) std::cerr << " " << name;
                     std::cerr << ")\n";
-                    return 1;
-                }
-                if (!isValidVariableName(var)) {
-                    std::cerr << "Error: expected a variable name, got '"
-                        << var << "'\n";
                     return 1;
                 }
                 if (!needed.count(var)) {
@@ -150,16 +123,16 @@ int main() {
         std::cerr << "Invalid expression: " << e.what() << "\n";
         return 1;
     }
-    catch (const std::runtime_error& e) {
-        std::cerr << "Runtime error: " << e.what() << "\n";
-        return 1;
-    }
     catch (const std::overflow_error& e) {
         std::cerr << "Stack overflow: " << e.what() << "\n";
         return 1;
     }
     catch (const std::underflow_error& e) {
         std::cerr << "Stack underflow: " << e.what() << "\n";
+        return 1;
+    }
+    catch (const std::runtime_error& e) {
+        std::cerr << "Runtime error: " << e.what() << "\n";
         return 1;
     }
     catch (const std::exception& e) {

@@ -410,7 +410,7 @@ public:
     }
 
     // Вектор токенов постфикса — типобезопасное представление.
-    std::vector<Token> GetPostfixTokens() const {
+    const std::vector<Token>& GetPostfixTokens() const {
         return postfix_;
     }
 
