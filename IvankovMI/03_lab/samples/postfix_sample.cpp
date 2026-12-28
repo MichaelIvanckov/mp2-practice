@@ -1,10 +1,19 @@
+// main.cpp
 // ------------------------------------------------------------
-// Демонстрация работы класса ArithmeticExpression из командной
-// строки: ввод выражения -> вывод постфикса -> ввод переменных
-// -> вывод результата. Любая ошибка (валидация выражения,
-// нехватка/некорректность переменных, деление на ноль,
-// исключения из Stack<T>) перехватывается, печатается
-// сообщение и программа завершается.
+// Демонстрация расширенной версии ArithmeticExpression:
+//   - многосимвольные имена переменных (x1, value_of_a, ...)
+//   - числа прямо в выражении (2, 3.14, 1e10, ...)
+//   - унарный минус (-a, -(a+b), a*-b)
+//   - пробелы в выражении допускаются
+//
+// Сценарий:
+//   1) ввод выражения
+//   2) вывод постфиксной формы (токены через пробел, унарный минус = '~')
+//   3) запрос значений ТОЛЬКО для тех переменных, которые встречаются
+//      в выражении (числа уже в выражении — их значения вводить не надо)
+//   4) вывод результата
+//
+// При любой ошибке печатается сообщение и программа завершается.
 // ------------------------------------------------------------
 
 #include <iostream>
@@ -13,13 +22,35 @@
 #include <set>
 #include <utility>
 #include <stdexcept>
-#include <cctype>
 
 #include "postfix_form.h"
 
+// ------------------------------------------------------------
+// Проверка, что строка — корректное имя переменной:
+// первая буква — латинская, далее буквы / цифры / подчёркивания.
+// (Тот же критерий, что и в Tokenizer.)
+// ------------------------------------------------------------
+static bool isValidVariableName(const std::string& s) {
+    if (s.empty()) return false;
+    auto isLetter = [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+        };
+    auto isDigit = [](char c) {
+        return c >= '0' && c <= '9';
+        };
+    if (!isLetter(s[0])) return false;
+    for (std::size_t i = 1; i < s.size(); ++i) {
+        char c = s[i];
+        if (!isLetter(c) && !isDigit(c) && c != '_')
+            return false;
+    }
+    return true;
+}
 
-// Строгий разбор вещественного числа: токен должен полностью
-// состоять из записи одного double (иначе — исключение).
+// ------------------------------------------------------------
+// Строгий разбор вещественного числа: токен должен целиком
+// быть записью одного double (иначе — исключение).
+// ------------------------------------------------------------
 static double parseNumber(const std::string& s) {
     std::size_t pos = 0;
     double val;
@@ -34,11 +65,12 @@ static double parseNumber(const std::string& s) {
     return val;
 }
 
-// --------------------------------------------------------------
+// ------------------------------------------------------------
 int main() {
     try {
-        // ---------- Шаг 1: ввод выражения ------------------
-        std::cout << "Enter an expression (letters, + - * / and parens):\n";
+        // ---------- Шаг 1: ввод выражения ----------
+        std::cout << "Enter an expression "
+            "(variables, numbers, + - * /, parens, unary -):\n";
         std::string expr;
         if (!std::getline(std::cin, expr)) {
             std::cerr << "Error: failed to read expression\n";
@@ -49,57 +81,70 @@ int main() {
             return 1;
         }
 
-        // ---------- Шаг 2: валидация и постфикс ------------
-        ArithmeticExpression ae(expr);   // бросит invalid_argument при ошибке
+        // ---------- Шаг 2: валидация + постфикс ----------
+        ArithmeticExpression ae(expr);   // invalid_argument при ошибке
         std::cout << "Postfix form: " << ae.GetPostfix() << "\n";
 
-        // ---------- Шаг 3: ввод переменных ------------------
-        std::set<char> needed;
-        for (char c : expr) {
-            if (ArithmeticExpression::isLetter(c)) needed.insert(c);
+        // ---------- Шаг 3: собираем список нужных переменных ----------
+        // Идём по токенам постфикса — берём только имена переменных.
+        // Числовые литералы не запрашиваем: они уже в выражении.
+        std::set<std::string> needed;
+        const std::vector<Token> postfixTokens = ae.GetPostfixTokens();
+        for (const Token& t : postfixTokens) {
+            if (t.isVariable()) needed.insert(t.asVariable());
         }
 
-        std::cout << "Variables in expression:";
-        for (char c : needed) std::cout << " " << c;
-        std::cout << "\n";
-        std::cout << "Enter values as pairs 'letter number' "
-            "(separated by space or newline):\n";
+        std::vector<std::pair<std::string, double>> vars;
 
-        std::vector<std::pair<char, double>> vars;
-        std::set<char> assigned;
-        std::string token;
+        if (needed.empty()) {
+            std::cout << "Expression contains no variables.\n";
+        }
+        else {
+            std::cout << "Variables in expression:";
+            for (const auto& name : needed) std::cout << " " << name;
+            std::cout << "\n";
+            std::cout << "Enter values as pairs 'name number' "
+                "(separated by whitespace):\n";
 
-        while (assigned.size() < needed.size()) {
-            // --- читаем токен-букву ---
-            if (!(std::cin >> token)) {
-                std::cerr << "Error: not enough variables provided "
-                    "(missing: ";
-                for (char c : needed)
-                    if (!assigned.count(c)) std::cerr << c << " ";
-                std::cerr << ")\n";
-                return 1;
+            std::set<std::string> assigned;
+
+            while (assigned.size() < needed.size()) {
+                // --- токен-имя ---
+                std::string var;
+                if (!(std::cin >> var)) {
+                    std::cerr << "Error: not enough variables provided "
+                        "(missing:";
+                    for (const auto& name : needed)
+                        if (!assigned.count(name)) std::cerr << " " << name;
+                    std::cerr << ")\n";
+                    return 1;
+                }
+                if (!isValidVariableName(var)) {
+                    std::cerr << "Error: expected a variable name, got '"
+                        << var << "'\n";
+                    return 1;
+                }
+                if (!needed.count(var)) {
+                    std::cerr << "Error: variable '" << var
+                        << "' is not used in the expression\n";
+                    return 1;
+                }
+
+                // --- токен-значение ---
+                std::string numToken;
+                if (!(std::cin >> numToken)) {
+                    std::cerr << "Error: expected a number after '"
+                        << var << "'\n";
+                    return 1;
+                }
+                const double val = parseNumber(numToken);
+
+                vars.push_back({ var, val });
+                assigned.insert(var);
             }
-            if (token.size() != 1 || !ArithmeticExpression::isLetter(token[0])) {
-                std::cerr << "Error: expected a single letter token, got '"
-                    << token << "' "
-                    "(letter and number must be separated by whitespace)\n";
-                return 1;
-            }
-            const char var = token[0];
-
-            // --- читаем токен-число ---
-            std::string numToken;
-            if (!(std::cin >> numToken)) {
-                std::cerr << "Error: expected a number after '" << var << "'\n";
-                return 1;
-            }
-            const double val = parseNumber(numToken);
-
-            vars.push_back({ var, val });
-            if (needed.count(var)) assigned.insert(var);
         }
 
-        // ---------- Шаг 4: вычисление ----------------------
+        // ---------- Шаг 4: вычисление ----------
         const double result = ae.Compute(vars);
         std::cout << "Result: " << result << "\n";
     }
