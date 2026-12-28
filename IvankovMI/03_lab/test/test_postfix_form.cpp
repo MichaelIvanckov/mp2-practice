@@ -271,14 +271,13 @@ TEST(ComputeTest, EmptyVarListOnSingleVariableThrows) {
     EXPECT_THROW(e.Compute({}), std::runtime_error);
 }
 
-TEST(ComputeTest, DuplicateVariableUsesFirst) {
-    // Первое вхождение в vector побеждает (поведение, зафиксированное
-    // в описании реализации; при необходимости легко поменять на «последнее»)
+TEST(ComputeTest, DuplicateVariableUsesLast) {
     ArithmeticExpression e("a+b");
     std::vector<std::pair<char, double>> vars = {
-        {'a', 1.0}, {'a', 100.0}, {'b', 2.0}
+        { 'a', 1.0 },{ 'a', 100.0 },{ 'b', 2.0 }
     };
-    EXPECT_DOUBLE_EQ(e.Compute(vars), 3.0);
+    // Побеждает последнее присвоение 'a' => 100 + 2 = 102
+    EXPECT_DOUBLE_EQ(e.Compute(vars), 102.0);
 }
 
 TEST(ComputeTest, ExtraUnusedVariablesIgnored) {

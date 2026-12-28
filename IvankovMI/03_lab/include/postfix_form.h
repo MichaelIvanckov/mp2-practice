@@ -157,17 +157,20 @@ public:
             tokenStack.pop();
 
             if (isLetter(c)) {
+                // Ищем переменную с конца: при дубликатах побеждает
+                // последнее присвоенное значение.
                 bool found = false;
-                for (const auto& p : vars) {
-                    if (p.first == c) {
-                        valueStack.push(p.second);
+                for (auto it = vars.rbegin(); it != vars.rend(); ++it) {
+                    if (it->first == c) {
+                        valueStack.push(it->second);
                         found = true;
-                        break;
+                        break;                // первый найденный с конца = последний в vars
                     }
                 }
                 if (!found)
                     throw std::runtime_error(std::string("undefined variable: ") + c);
-            } else if (isOperator(c)) {
+            }
+            else if (isOperator(c)) {
                 if (valueStack.is_empty())
                     throw std::logic_error("malformed postfix: no right operand");
                 const double right = valueStack.top();
@@ -179,7 +182,8 @@ public:
                 valueStack.pop();
 
                 valueStack.push(applyOp(c, left, right));
-            } else {
+            }
+            else {
                 throw std::logic_error("unexpected character in postfix");
             }
         }
