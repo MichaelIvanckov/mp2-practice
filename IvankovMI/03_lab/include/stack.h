@@ -1,3 +1,6 @@
+#ifndef STACK_H__MIKLE
+#define STACK_H__MIKLE
+
 // Иванков М. И. (c)
 // Специально для лабораторной работы на курсе ФИИТ ИИТММ ННГУ
 
@@ -14,18 +17,18 @@ class Stack {
 public:
 	Stack(size_t);
 	Stack(const Stack<T>&);
-	Stack(Stack<T>&&);
+	Stack(Stack<T>&&) noexcept;
 	~Stack();
 
 	void push(const T&);
 	void pop();
-	T top() const;
+	const T& top() const;
 
 	bool is_full() const;
 	bool is_empty() const;
 
 	const Stack<T>& operator=(const Stack<T>&);
-	const Stack<T>& operator=(Stack<T>&&);
+	const Stack<T>& operator=(Stack<T>&&) noexcept;
 };
 
 
@@ -51,7 +54,7 @@ Stack<T>::Stack(const Stack<T>& other)
 }
 
 template<typename T>
-Stack<T>::Stack(Stack<T>&& other)
+Stack<T>::Stack(Stack<T>&& other) noexcept
 	: size(other.size), top_index(other.top_index), st(other.st)
 {
 	other.st = nullptr;
@@ -82,7 +85,7 @@ void Stack<T>::pop()
 }
 
 template<typename T>
-T Stack<T>::top() const
+const T& Stack<T>::top() const
 {
 	if (is_empty())
 		throw underflow_error("stack is empty");
@@ -116,7 +119,7 @@ const Stack<T>& Stack<T>::operator=(const Stack<T>& other)
 }
 
 template<typename T>
-const Stack<T>& Stack<T>::operator=(Stack<T>&& other)
+const Stack<T>& Stack<T>::operator=(Stack<T>&& other) noexcept
 {
 	if (this != &other) {
 		delete[] st;
@@ -129,3 +132,5 @@ const Stack<T>& Stack<T>::operator=(Stack<T>&& other)
 	}
 	return *this;
 }
+
+#endif
