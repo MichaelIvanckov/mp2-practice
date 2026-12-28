@@ -23,25 +23,8 @@
 
 #include "postfix_form.h"
 
-// ------------------------------------------------------------
-// Строгий разбор вещественного числа: токен должен целиком
-// быть записью одного double (иначе — исключение).
-// ------------------------------------------------------------
-static double parseNumber(const std::string& s) {
-    std::size_t pos = 0;
-    double val;
-    try {
-        val = std::stod(s, &pos);
-    }
-    catch (const std::exception&) {
-        throw std::runtime_error("invalid number: '" + s + "'");
-    }
-    if (pos != s.size())
-        throw std::runtime_error("invalid number: '" + s + "'");
-    return val;
-}
 
-// ------------------------------------------------------------
+
 int main() {
     try {
         // ---------- Шаг 1: ввод выражения ----------
@@ -108,7 +91,7 @@ int main() {
                         << var << "'\n";
                     return 1;
                 }
-                const double val = parseNumber(numToken);
+                const double val = detail::parseNumber(numToken);
 
                 vars.push_back({ var, val });
                 assigned.insert(var);

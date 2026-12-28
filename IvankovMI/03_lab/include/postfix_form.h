@@ -27,6 +27,24 @@ namespace detail {
         return c >= '0' && c <= '9';
     }
 
+    // ------------------------------------------------------------
+    // Строгий разбор вещественного числа: токен должен целиком
+    // быть записью одного double (иначе — исключение).
+    // ------------------------------------------------------------
+    inline double parseNumber(const std::string& s) {
+        std::size_t pos = 0;
+        double val;
+        try {
+            val = std::stod(s, &pos);
+        }
+        catch (const std::exception&) {
+            throw std::runtime_error("invalid number: '" + s + "'");
+        }
+        if (pos != s.size())
+            throw std::runtime_error("invalid number: '" + s + "'");
+        return val;
+    }
+
 } // namespace detail
 
 // =========================================================================
