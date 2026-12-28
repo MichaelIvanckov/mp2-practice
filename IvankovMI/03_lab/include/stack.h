@@ -1,3 +1,6 @@
+#ifndef _STACK_H__MIKLE
+#define _STACK_H__MIKLE
+
 // Иванков М. И. (c)
 // Специально для лабораторной работы на курсе ФИИТ ИИТММ ННГУ
 
@@ -129,3 +132,5 @@ const Stack<T>& Stack<T>::operator=(Stack<T>&& other)
 	}
 	return *this;
 }
+
+#endif

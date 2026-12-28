@@ -1,5 +1,8 @@
-#ifndef ARITHMETIC_EXPRESSION_H
-#define ARITHMETIC_EXPRESSION_H
+#ifndef POSTFIX_FORM_H__MIKLE
+#define POSTFIX_FORM_H__MIKLE
+
+// Иванков М. И. (c)
+// Специально для лабораторной работы на курсе ФИИТ ИИТММ ННГУ
 
 #include <string>
 #include <vector>
@@ -468,4 +471,4 @@ public:
     }
 };
 
-#endif // ARITHMETIC_EXPRESSION_H
+#endif
