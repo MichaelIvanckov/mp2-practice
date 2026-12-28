@@ -18,6 +18,21 @@
 #include "postfix_form.h"
 
 
+// Строгий разбор вещественного числа: токен должен полностью
+// состоять из записи одного double (иначе — исключение).
+static double parseNumber(const std::string& s) {
+    std::size_t pos = 0;
+    double val;
+    try {
+        val = std::stod(s, &pos);
+    }
+    catch (const std::exception&) {
+        throw std::runtime_error("invalid number: '" + s + "'");
+    }
+    if (pos != s.size())
+        throw std::runtime_error("invalid number: '" + s + "'");
+    return val;
+}
 
 // --------------------------------------------------------------
 int main() {
@@ -41,7 +56,7 @@ int main() {
         // ---------- Шаг 3: ввод переменных ------------------
         std::set<char> needed;
         for (char c : expr) {
-            if (isLetter(c)) needed.insert(c);
+            if (ArithmeticExpression::isLetter(c)) needed.insert(c);
         }
 
         std::cout << "Variables in expression:";
@@ -52,10 +67,11 @@ int main() {
 
         std::vector<std::pair<char, double>> vars;
         std::set<char> assigned;
+        std::string token;
 
         while (assigned.size() < needed.size()) {
-            char var;
-            if (!(std::cin >> var)) {
+            // --- читаем токен-букву ---
+            if (!(std::cin >> token)) {
                 std::cerr << "Error: not enough variables provided "
                     "(missing: ";
                 for (char c : needed)
@@ -63,22 +79,24 @@ int main() {
                 std::cerr << ")\n";
                 return 1;
             }
-            if (!isLetter(var)) {
-                std::cerr << "Error: expected a letter, got '" << var << "'\n";
+            if (token.size() != 1 || !ArithmeticExpression::isLetter(token[0])) {
+                std::cerr << "Error: expected a single letter token, got '"
+                    << token << "' "
+                    "(letter and number must be separated by whitespace)\n";
                 return 1;
             }
+            const char var = token[0];
 
-            double val;
-            if (!(std::cin >> val)) {
+            // --- читаем токен-число ---
+            std::string numToken;
+            if (!(std::cin >> numToken)) {
                 std::cerr << "Error: expected a number after '" << var << "'\n";
                 return 1;
             }
+            const double val = parseNumber(numToken);
 
             vars.push_back({ var, val });
             if (needed.count(var)) assigned.insert(var);
-            // Лишние переменные (не входящие в выражение) тоже принимаем,
-            // но они не влияют на условие остановки цикла и не считаются
-            // «покрытыми» — Compute их просто проигнорирует.
         }
 
         // ---------- Шаг 4: вычисление ----------------------
